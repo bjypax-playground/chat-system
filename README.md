@@ -32,3 +32,14 @@ uv run --no-sync python -m pytest
 ```
 
 GitHub Actions runs these checks on pushes to `main` and pull requests targeting `main`. See the pull request's **Checks** tab for the results.
+
+## Run with Docker
+
+Start OrbStack on macOS, or use another Docker engine. Run `docker context show` to see which context the Docker CLI is using. With OrbStack selected, it prints `orbstack`. From the project root, build the image and start the container.
+
+```sh
+docker build -t chat-system:dev .
+docker run --rm -p 127.0.0.1:8000:8000 chat-system:dev
+```
+
+Open http://127.0.0.1:8000 in two tabs and send a message each way. Press Ctrl+C in the Docker terminal to stop the container.
