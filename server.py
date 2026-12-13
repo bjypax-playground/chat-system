@@ -12,6 +12,11 @@ async def index() -> FileResponse:
     return FileResponse(Path(__file__).with_name("index.html"))
 
 
+@app.get("/healthz", include_in_schema=False)
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @app.websocket("/ws")
 async def chat(socket: WebSocket) -> None:
     await socket.accept()

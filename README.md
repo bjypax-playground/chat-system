@@ -43,3 +43,27 @@ docker run --rm -p 127.0.0.1:8000:8000 chat-system:dev
 ```
 
 Open http://127.0.0.1:8000 in two tabs and send a message each way. Press Ctrl+C in the Docker terminal to stop the container.
+
+## Run on local Kubernetes
+
+With OrbStack's Kubernetes cluster running, build the image in the `orbstack` Docker context and apply the manifests to the local cluster.
+
+```sh
+orb start k8s
+docker --context orbstack build -t chat-system:k8s-dev .
+kubectl --context orbstack create namespace chat-system
+kubectl --context orbstack apply -f deploy/chat-system.yaml
+kubectl --context orbstack -n chat-system rollout status deployment/chat-system
+kubectl --context orbstack -n chat-system port-forward service/chat-system 8000:8000
+```
+
+Create the namespace once. While port forwarding is running, open http://127.0.0.1:8000 in two tabs and send a message each way. The Deployment runs one Pod because the app keeps both chat connections in memory. After rebuilding the image with the same tag, restart the Deployment to pick up the new build.
+
+With port forwarding still running, use a separate terminal to check readiness and read the app logs.
+
+```sh
+curl -fsS http://127.0.0.1:8000/healthz
+kubectl --context orbstack -n chat-system logs deployment/chat-system
+```
+
+The health endpoint returns `{"status":"ok"}`. Press Ctrl+C in the port-forward terminal when you're done.

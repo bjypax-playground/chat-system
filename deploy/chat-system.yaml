@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-system
+  namespace: chat-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: chat-system
+  template:
+    metadata:
+      labels:
+        app: chat-system
+    spec:
+      containers:
+        - name: chat
+          image: chat-system:k8s-dev
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-system
+  namespace: chat-system
+spec:
+  type: ClusterIP
+  selector:
+    app: chat-system
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
