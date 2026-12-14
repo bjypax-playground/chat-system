@@ -35,7 +35,7 @@ spec:
                       if await second.recv() != "smoke-test ping":
                           raise RuntimeError("First message did not arrive intact")
                       await second.send("smoke-test pong")
-                      if await first.recv() != "intentionally wrong reply":
+                      if await first.recv() != "smoke-test pong":
                           raise RuntimeError("Reply did not arrive intact")
 
               with urlopen(f"http://{service}/healthz", timeout=5) as response:
