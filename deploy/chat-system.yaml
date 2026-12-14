@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: chat
-          image: chat-system:k8s-dev
-          imagePullPolicy: Never
+          image: ghcr.io/bjypax-playground/chat-system@sha256:f10b126a4fbfb366c1c16383fbd4936c6522415ba38ccb961fa0eca7ac1e7747
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8000

@@ -46,18 +46,17 @@ Open http://127.0.0.1:8000 in two tabs and send a message each way. Press Ctrl+C
 
 ## Run on local Kubernetes
 
-With OrbStack's Kubernetes cluster running, build the image in the `orbstack` Docker context and apply the manifests to the local cluster.
+Apply the manifest to OrbStack's Kubernetes cluster. The Deployment uses the published GHCR image pinned by digest.
 
 ```sh
 orb start k8s
-docker --context orbstack build -t chat-system:k8s-dev .
 kubectl --context orbstack create namespace chat-system
 kubectl --context orbstack apply -f deploy/chat-system.yaml
 kubectl --context orbstack -n chat-system rollout status deployment/chat-system
 kubectl --context orbstack -n chat-system port-forward service/chat-system 8000:8000
 ```
 
-Create the namespace once. While port forwarding is running, open http://127.0.0.1:8000 in two tabs and send a message each way. The Deployment runs one Pod because the app keeps both chat connections in memory. After rebuilding the image with the same tag, restart the Deployment to pick up the new build.
+Create the namespace once. While port forwarding is running, open http://127.0.0.1:8000 in two tabs and send a message each way. The Deployment runs one Pod because the app keeps both chat connections in memory. To deploy a newer version, update the digest in `deploy/chat-system.yaml` and apply it again.
 
 With port forwarding still running, use a separate terminal to check readiness and read the app logs.
 
@@ -73,3 +72,17 @@ The health endpoint returns `{"status":"ok"}`. Press Ctrl+C in the port-forward 
 Push a new version tag (for example, `v0.1.4`) from a commit on `main`. GitHub Actions runs Ruff and pytest for that commit, then publishes the Docker image to `ghcr.io/bjypax-playground/chat-system` for both Linux AMD64 and ARM64.
 
 The **Publish image** workflow summary shows the image tag and digest. Use the digest when updating Kubernetes so it runs the exact image that was published.
+
+## Deploy with Argo CD on OrbStack
+
+With OrbStack Kubernetes running, install Argo CD and register the chat app:
+
+```sh
+kubectl --context orbstack create namespace argocd
+kubectl --context orbstack -n argocd apply --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.6/manifests/install.yaml
+kubectl --context orbstack wait --for=condition=Established crd/applications.argoproj.io --timeout=60s
+kubectl --context orbstack apply -f argocd/chat-system.yaml
+kubectl --context orbstack -n argocd get application chat-system
+```
+
+Create the Argo CD namespace once. The Application watches `deploy/` on `main` and syncs changes to the local cluster. To roll out a new image, merge a digest update to the deployment manifest. To restore the previous image, revert that change in Git. Use the same port-forward command above to test the app.
