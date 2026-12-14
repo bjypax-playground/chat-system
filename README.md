@@ -67,3 +67,9 @@ kubectl --context orbstack -n chat-system logs deployment/chat-system
 ```
 
 The health endpoint returns `{"status":"ok"}`. Press Ctrl+C in the port-forward terminal when you're done.
+
+## Publish a versioned image
+
+Push a new version tag (for example, `v0.1.4`) from a commit on `main`. GitHub Actions runs Ruff and pytest for that commit, then publishes the Docker image to `ghcr.io/bjypax-playground/chat-system` for both Linux AMD64 and ARM64.
+
+The **Publish image** workflow summary shows the image tag and digest. Use the digest when updating Kubernetes so it runs the exact image that was published.
