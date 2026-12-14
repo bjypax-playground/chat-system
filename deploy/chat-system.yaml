@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: chat
-          image: ghcr.io/bjypax-playground/chat-system:v0.1.6@sha256:738fba73a2eafae0e28b8889a25b1457fb8c9bed39da0e6f6020ffe7767867ad
+          image: ghcr.io/bjypax-playground/chat-system:v0.1.7@sha256:c121dbda982e9bb80137272c4ded0505a89943d73909e7924e596b5fb3ef536b
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
