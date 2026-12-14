@@ -71,7 +71,7 @@ The health endpoint returns `{"status":"ok"}`. Press Ctrl+C in the port-forward 
 
 Push a new version tag (for example, `v0.1.4`) from a commit on `main`. GitHub Actions runs Ruff and pytest for that commit, then publishes the Docker image to `ghcr.io/bjypax-playground/chat-system` for both Linux AMD64 and ARM64.
 
-The **Publish image** workflow summary shows the image tag and digest. Use the digest when updating Kubernetes so it runs the exact image that was published.
+After publishing, the workflow commits the version and image digest to the Kubernetes manifest on `main`. Argo CD picks up that commit and deploys the exact image on OrbStack. The **Publish image** workflow summary shows the published digest.
 
 ## Deploy with Argo CD on OrbStack
 
@@ -85,7 +85,7 @@ kubectl --context orbstack apply -f argocd/chat-system.yaml
 kubectl --context orbstack -n argocd get application chat-system
 ```
 
-Create the Argo CD namespace once. The Application watches `deploy/` on `main` and syncs changes to the local cluster. To roll out a new image, merge a digest update to the deployment manifest. To restore the previous image, revert that change in Git. Use the same port-forward command above to test the app.
+Create the Argo CD namespace once. The Application watches `deploy/` on `main` and syncs changes to the local cluster. Pushing a new version tag starts the publish and deployment workflow. To restore the previous image, revert the automated manifest commit in Git. Use the same port-forward command above to test the app.
 
 ### Open the Argo CD dashboard
 
