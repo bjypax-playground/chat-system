@@ -87,6 +87,16 @@ kubectl --context orbstack -n argocd get application chat-system
 
 Create the Argo CD namespace once. The Application watches `deploy/` on `main` and syncs changes to the local cluster. Pushing a new version tag starts the publish and deployment workflow. To restore the previous image, revert the automated manifest commit in Git. Use the same port-forward command above to test the app.
 
+### Check the automatic smoke test
+
+After the app is healthy, Argo CD runs a PostSync Job that checks `/healthz` and exchanges two WebSocket messages through the Kubernetes Service. It briefly uses both chat slots.
+
+```sh
+kubectl --context orbstack -n chat-system logs job/chat-smoke-test
+```
+
+The latest Job stays available until the next sync. If the test fails, Argo CD reports a failed sync operation. To restore the previous image, revert the deployment commit in Git.
+
 ### Open the Argo CD dashboard
 
 Forward the Argo CD server to your Mac and leave the terminal running.

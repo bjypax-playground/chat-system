@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: chat-smoke-test
+  namespace: chat-system
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 60
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: smoke-test
+          # This pinned image supplies Python and websockets for the test client.
+          image: ghcr.io/bjypax-playground/chat-system:v0.1.6@sha256:738fba73a2eafae0e28b8889a25b1457fb8c9bed39da0e6f6020ffe7767867ad
+          command: ["/app/.venv/bin/python", "-u", "-c"]
+          args:
+            - |
+              import asyncio
+              import json
+              from urllib.request import urlopen
+
+              from websockets.asyncio.client import connect
+
+              service = "chat-system:8000"
+
+              async def check_chat():
+                  url = f"ws://{service}/ws"
+                  async with connect(url) as first, connect(url) as second:
+                      await first.send("smoke-test ping")
+                      if await second.recv() != "smoke-test ping":
+                          raise RuntimeError("First message did not arrive intact")
+                      await second.send("smoke-test pong")
+                      if await first.recv() != "smoke-test pong":
+                          raise RuntimeError("Reply did not arrive intact")
+
+              with urlopen(f"http://{service}/healthz", timeout=5) as response:
+                  if response.status != 200 or json.load(response) != {"status": "ok"}:
+                      raise RuntimeError("Unexpected health response")
+              print("HTTP health check passed")
+              asyncio.run(asyncio.wait_for(check_chat(), timeout=10))
+              print("Two-way WebSocket smoke test passed")
