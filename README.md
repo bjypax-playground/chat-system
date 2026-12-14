@@ -86,3 +86,20 @@ kubectl --context orbstack -n argocd get application chat-system
 ```
 
 Create the Argo CD namespace once. The Application watches `deploy/` on `main` and syncs changes to the local cluster. To roll out a new image, merge a digest update to the deployment manifest. To restore the previous image, revert that change in Git. Use the same port-forward command above to test the app.
+
+### Open the Argo CD dashboard
+
+Forward the Argo CD server to your Mac and leave the terminal running.
+
+```sh
+kubectl --context orbstack -n argocd port-forward svc/argocd-server 8080:443
+```
+
+Open [https://localhost:8080](https://localhost:8080). The default self-signed certificate may prompt a browser warning. Sign in as `admin` with your current password. For a fresh install, retrieve the initial password in a separate terminal.
+
+```sh
+kubectl --context orbstack -n argocd get secret argocd-initial-admin-secret \
+  -o jsonpath='{.data.password}' | base64 -d
+```
+
+Select **chat-system** to see its sync status, health, and deployed resources. Press Ctrl+C in the port-forward terminal when you're done.
