@@ -113,3 +113,7 @@ kubectl --context orbstack -n argocd get secret argocd-initial-admin-secret \
 ```
 
 Select **chat-system** to see its sync status, health, and deployed resources. Press Ctrl+C in the port-forward terminal when you're done.
+
+## Azure AKS staging
+
+Terraform defines a staging resource group and a single-node AKS cluster in [infra/aks](infra/aks/README.md). The guide covers Azure sign-in, local Terraform inputs, provider registration, and how to check regional and VM-family vCPU quotas before applying a plan. The next staging milestone is to provision AKS, then bootstrap Argo CD and verify chat through a port forward.
