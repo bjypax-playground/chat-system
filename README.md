@@ -116,4 +116,4 @@ Select **chat-system** to see its sync status, health, and deployed resources. P
 
 ## Azure AKS staging
 
-Terraform defines a staging resource group and a single-node AKS cluster in [infra/aks](infra/aks/README.md). The guide covers Azure sign-in, local Terraform inputs, provider registration, and how to check regional and VM-family vCPU quotas before applying a plan. The next staging milestone is to provision AKS, then bootstrap Argo CD and verify chat through a port forward.
+Terraform provisioned a staging resource group and a single-node AKS cluster in East US. The [AKS walkthrough](infra/aks/README.md) explains the commands we ran, how we resolved the provider registration and VM quota errors, and how we verified the cluster in Azure.
